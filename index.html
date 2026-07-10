@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brachial Plexus Lesion Map</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #0b1f33;
+      --bg-grid: #0e2640;
+      --panel: #102943;
+      --panel-2: #0d233b;
+      --border: #2c4d6e;
+      --border-soft: #1d3a57;
+      --text: #eaf1f8;
+      --text-muted: #8fa9c4;
+      --text-faint: #5b7693;
+      --live: #e8a33d;
+      --live-soft: #caa15c;
+      --cut: #a85c4a;
+      --dim: #3c5066;
+      --dim-stroke: #2a3c4f;
+      --sensory: #6fb7d9;
+      --motor: #e8a33d;
+      --focus: #9fd6ff;
+      --radius: 3px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 18px;
+    }
+
+    .sheet {
+      max-width: 1180px;
+      margin: 0 auto;
+      border: 1px solid var(--border);
+      background: rgba(13, 35, 59, 0.55);
+      backdrop-filter: blur(2px);
+    }
+
+    /* ---------- Title block ---------- */
+    .titleblock {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .titleblock h1 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: clamp(20px, 2.6vw, 28px);
+      letter-spacing: 0.04em;
+      margin: 0 0 6px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .titleblock .sub {
+      color: var(--text-muted);
+      font-size: 13px;
+      max-width: 560px;
+      line-height: 1.5;
+    }
+
+    .infotable {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+      min-width: 230px;
+    }
+
+    .infotable div {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 10px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .infotable div:last-child {
+      border-bottom: none;
+    }
+
+    .infotable span:last-child {
+      color: var(--text);
+    }
+
+    /* ---------- Controls ---------- */
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    button.ctrl {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    button.ctrl:hover {
+      border-color: var(--live-soft);
+      color: var(--live-soft);
+    }
+
+    button.ctrl:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button.ctrl.active {
+      border-color: var(--sensory);
+      color: var(--sensory);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      margin-left: auto;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      display: inline-block;
+      border-radius: 2px;
+    }
+
+    .swatch.live {
+      background: var(--live);
+    }
+
+    .swatch.cut {
+      background: var(--cut);
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid var(--sensory);
+    }
+
+    .sq {
+      width: 11px;
+      height: 11px;
+      display: inline-block;
+      border: 2px solid var(--motor);
+    }
+
+    /* ---------- Main layout ---------- */
+    main {
+      display: flex;
+      gap: 0;
+      align-items: stretch;
+    }
+
+    .diagram-wrap {
+      flex: 1 1 62%;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .panel {
+      flex: 1 1 38%;
+      border-left: 1px solid var(--border);
+      padding: 20px 22px;
+      min-width: 280px;
+      background: var(--panel);
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    .panel h2 {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin: 0 0 10px;
+    }
+
+    .panel .syndrome-name {
+      font-size: 21px;
+      font-weight: 600;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+
+    .panel .level-tag {
+      display: inline-block;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 11px;
+      color: var(--bg);
+      background: var(--live);
+      padding: 2px 8px;
+      border-radius: 2px;
+      margin-bottom: 14px;
+    }
+
+    .panel p {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--text);
+      margin: 0 0 12px;
+    }
+
+    .panel .field-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin: 16px 0 5px;
+    }
+
+    .panel ul {
+      margin: 0 0 4px;
+      padding-left: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .panel .deficit-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .panel .deficit-row .icon {
+      flex: 0 0 auto;
+      margin-top: 3px;
+    }
+
+    .pearl {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      background: var(--panel-2);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .pearl b {
+      color: var(--live-soft);
+    }
+
+    .placeholder {
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    .placeholder .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    /* ---------- Posture illustration in panel ---------- */
+    .posture-illustration {
+      margin: 18px 0 6px;
+      padding: 14px 10px;
+      border: 1px solid var(--border-soft);
+      background: var(--panel-2);
+      text-align: center;
+      border-radius: var(--radius);
+    }
+
+    .posture-illustration svg {
+      max-width: 180px;
+      width: 100%;
+      height: auto;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .posture-illustration img {
+      max-width: 100%;
+      width: 100%;
+      max-height: 220px;
+      height: auto;
+      object-fit: contain;
+      margin: 0 auto;
+      display: block;
+      border-radius: var(--radius);
+    }
+
+    .posture-illustration.trunk-illustration img {
+      max-height: 280px;
+      /* Superior and inferior trunk images slightly larger */
+    }
+
+    .posture-illustration .image-credit {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 8.5px;
+      color: var(--text-faint);
+      margin-top: 5px;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    .posture-illustration .caption {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-faint);
+      margin-top: 10px;
+      line-height: 1.4;
+    }
+
+    /* ---------- SVG node states ---------- */
+    .wire {
+      fill: none;
+      stroke: var(--live);
+      stroke-width: 2.4;
+      transition: stroke 0.15s, opacity 0.15s;
+    }
+
+    .wire.partial {
+      stroke: var(--live-soft);
+      stroke-dasharray: 6 4;
+      opacity: 0.65;
+    }
+
+    .wire.severed {
+      stroke: var(--dim-stroke);
+      opacity: 0.45;
+    }
+
+    .node-shape {
+      fill: var(--panel-2);
+      stroke: var(--live);
+      stroke-width: 2;
+      transition: stroke 0.15s, fill 0.15s, opacity 0.15s;
+    }
+
+    .node.partial .node-shape {
+      stroke: var(--live-soft);
+      stroke-dasharray: 4 2;
+      opacity: 0.75;
+    }
+
+    .node.severed .node-shape {
+      stroke: var(--dim-stroke);
+      fill: var(--bg);
+      opacity: 0.55;
+    }
+
+    .node.active .node-shape {
+      stroke: var(--cut);
+      stroke-width: 3;
+    }
+
+    .node-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 10.5px;
+      fill: var(--text);
+      pointer-events: none;
+    }
+
+    .node.severed .node-label {
+      fill: var(--text-faint);
+    }
+
+    .level-label {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 9.5px;
+      fill: var(--text-muted);
+      pointer-events: none;
+      stroke: var(--bg);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+      paint-order: stroke fill;
+    }
+
+    .lesion {
+      cursor: pointer;
+    }
+
+    .lesion:focus-visible .node-shape {
+      outline: none;
+      stroke: var(--focus);
+      stroke-width: 3;
+    }
+
+    .lesion:hover .node-shape {
+      stroke: var(--focus);
+    }
+
+    .cut-mark {
+      display: none;
+    }
+
+    .node.active .cut-mark {
+      display: block;
+    }
+
+    .callout-box text {
+      font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 9.5px;
+      fill: var(--text-muted);
+    }
+
+    .callout-box .ctitle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 8.5px;
+      fill: var(--text-faint);
+      letter-spacing: 0.04em;
+    }
+
+    .callout-leader {
+      stroke: var(--border);
+      stroke-width: 1.2;
+      fill: none;
+      stroke-dasharray: 3 3;
+      opacity: 0.8;
+    }
+
+    .callout-box rect {
+      fill: var(--panel-2);
+      stroke: var(--border);
+    }
+
+
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .wire,
+      .node-shape,
+      .node-label,
+      .overlay {
+        transition: none;
+      }
+    }
+
+    @media (max-width:880px) {
+      main {
+        flex-direction: column;
+      }
+
+      .panel {
+        border-left: none;
+        border-top: 1px solid var(--border);
+        max-height: none;
+      }
+
+      .titleblock {
+        align-items: flex-start;
+      }
+    }
+
+    footer {
+      padding: 14px 24px 20px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 11px;
+      color: var(--text-faint);
+      line-height: 1.6;
+    }
+
+    footer .name-field {
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="sheet">
+
+    <div class="titleblock">
+      <div>
+        <h1>Brachial Plexus — Lesion Map</h1>
+        <div class="sub">Click a site along the plexus to "sever" it and see the resulting motor/sensory deficits
+          further in the plexus. Click the same site again, or Reset, to restore the plexus.</div>
+      </div>
+      <div class="infotable">
+        <div><span>UNIT</span><span>01 — Upper Limb</span></div>
+        <div><span>SUBJECT</span><span>Brachial Plexus</span></div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="ctrl" id="resetBtn">↺ Reset plexus</button>
+
+      <div class="legend">
+        <span><span class="swatch live"></span> intact pathway</span>
+        <span><span class="swatch cut"></span> severed / lesion site</span>
+        <span><span class="sq"></span> motor deficit</span>
+        <span><span class="dot"></span> sensory deficit</span>
+      </div>
+    </div>
+
+    <main>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 800 660" xmlns="http://www.w3.org/2000/svg" id="plexusSvg">
+
+
+
+          <!-- ===================== WIRES: roots -> trunks ===================== -->
+          <g id="wires-root-trunk">
+            <path class="wire" id="w-C5-sup" d="M120,58 L170,142" />
+            <path class="wire" id="w-C6-sup" d="M220,58 L170,142" />
+            <path class="wire" id="w-C7-mid" d="M400,58 L400,142" />
+            <path class="wire" id="w-C8-inf" d="M580,58 L630,142" />
+            <path class="wire" id="w-T1-inf" d="M680,58 L630,142" />
+          </g>
+
+          <!-- ===================== WIRES: trunks -> cords (via divisions) ===================== -->
+          <g id="wires-trunk-cord">
+            <path class="wire" id="w-sup-lat" d="M170,165 C170,220 240,240 280,270" />
+            <path class="wire" id="w-sup-post" d="M170,165 C220,240 330,250 400,270" />
+            <path class="wire" id="w-mid-lat" d="M400,165 C360,220 310,240 280,270" />
+            <path class="wire" id="w-mid-post" d="M400,165 L400,270" />
+            <path class="wire" id="w-inf-post" d="M630,165 C560,240 460,250 400,270" />
+            <path class="wire" id="w-inf-med" d="M630,165 C600,230 540,250 520,270" />
+          </g>
+
+          <!-- ===================== WIRES: continuous cord pathways ===================== -->
+          <g id="wires-cords">
+            <path class="wire" id="w-lat-cord" d="M280,270 L280,355" />
+            <path class="wire" id="w-post-cord" d="M400,270 L400,375" />
+            <path class="wire" id="w-med-cord-wire" d="M520,270 L520,355" />
+          </g>
+
+          <!-- ===================== WIRES: cords -> terminal branches ===================== -->
+          <g id="wires-cord-term">
+            <path class="wire" id="w-lat-mc" d="M280,355 C260,400 220,460 200,483" />
+            <path class="wire" id="w-lat-med" d="M280,355 C300,440 350,520 392,570" />
+            <path class="wire" id="w-post-ax" d="M400,375 C380,410 340,460 322,486" />
+            <path class="wire" id="w-post-rad" d="M400,375 C420,410 450,460 460,486" />
+            <path class="wire" id="w-med-uln" d="M520,355 C560,400 580,460 580,486" />
+            <path class="wire" id="w-med-med" d="M520,355 C500,440 450,520 408,570" />
+          </g>
+
+          <!-- ===================== CALLOUTS: minor named branches ===================== -->
+          <g class="callout-box">
+            <path class="callout-leader" d="M168,168 C120,200 80,210 70,228" />
+            <rect x="4" y="228" width="206" height="46" rx="2"></rect>
+            <text class="ctitle" x="10" y="241">FROM SUPERIOR TRUNK</text>
+            <text x="10" y="254">Dorsal scapular n. (C5) → rhomboids</text>
+            <text x="10" y="266">Lateral pectoral n. (partial)</text>
+          </g>
+
+          <g class="callout-box">
+            <path class="callout-leader" d="M268,330 C200,350 130,360 110,378" />
+            <rect x="4" y="378" width="206" height="34" rx="2"></rect>
+            <text class="ctitle" x="10" y="391">FROM LATERAL CORD</text>
+            <text x="10" y="403">Lateral pectoral n. → pectoralis major</text>
+          </g>
+
+          <g class="callout-box">
+            <path class="callout-leader" d="M412,322 C480,300 560,280 590,250" />
+            <rect x="590" y="200" width="206" height="58" rx="2"></rect>
+            <text class="ctitle" x="596" y="213">FROM POSTERIOR CORD</text>
+            <text x="596" y="226">Upper subscap. n. → subscapularis</text>
+            <text x="596" y="238">Thoracodorsal n. → latissimus dorsi</text>
+            <text x="596" y="250">Lower subscap. n. → subscap./teres major</text>
+          </g>
+
+          <g class="callout-box">
+            <path class="callout-leader" d="M532,332 C570,350 600,360 612,378" />
+            <rect x="592" y="378" width="204" height="46" rx="2"></rect>
+            <text class="ctitle" x="598" y="391">FROM MEDIAL CORD</text>
+            <text x="598" y="403">Medial pectoral n. → pec. major/minor</text>
+            <text x="598" y="415">Med. cutaneous n. of forearm (sensory)</text>
+          </g>
+
+          <!-- ===================== NODES: roots ===================== -->
+          <g id="roots">
+            <g class="node" data-static="root">
+              <rect class="node-shape" x="103" y="40" width="34" height="22" rx="2"></rect><text class="node-label"
+                x="120" y="55" text-anchor="middle">C5</text>
+            </g>
+            <g class="node" data-static="root">
+              <rect class="node-shape" x="203" y="40" width="34" height="22" rx="2"></rect><text class="node-label"
+                x="220" y="55" text-anchor="middle">C6</text>
+            </g>
+            <g class="node" data-static="root">
+              <rect class="node-shape" x="383" y="40" width="34" height="22" rx="2"></rect><text class="node-label"
+                x="400" y="55" text-anchor="middle">C7</text>
+            </g>
+            <g class="node" data-static="root">
+              <rect class="node-shape" x="563" y="40" width="34" height="22" rx="2"></rect><text class="node-label"
+                x="580" y="55" text-anchor="middle">C8</text>
+            </g>
+            <g class="node" data-static="root">
+              <rect class="node-shape" x="663" y="40" width="34" height="22" rx="2"></rect><text class="node-label"
+                x="680" y="55" text-anchor="middle">T1</text>
+            </g>
+          </g>
+
+          <!-- ===================== NODES: trunks (lesion sites) ===================== -->
+          <g class="node lesion" id="node-sup" data-id="erb" tabindex="0" role="button" aria-pressed="false">
+            <circle class="node-shape" cx="170" cy="150" r="32"></circle>
+            <text class="node-label" x="170" y="148" text-anchor="middle">Superior</text>
+            <text class="node-label" x="170" y="160" text-anchor="middle">trunk</text>
+            <path class="cut-mark" d="M145,150 L195,150 M165,138 L175,162 M175,138 L165,162" stroke="var(--cut)"
+              stroke-width="2" />
+          </g>
+          <g class="node" data-static="trunk">
+            <circle class="node-shape" cx="400" cy="150" r="40"></circle>
+            <text class="node-label" x="400" y="153" text-anchor="middle">Middle trunk</text>
+          </g>
+          <g class="node lesion" id="node-inf" data-id="klumpke" tabindex="0" role="button" aria-pressed="false">
+            <circle class="node-shape" cx="630" cy="150" r="32"></circle>
+            <text class="node-label" x="630" y="148" text-anchor="middle">Inferior</text>
+            <text class="node-label" x="630" y="160" text-anchor="middle">trunk</text>
+            <path class="cut-mark" d="M605,150 L655,150 M625,138 L635,162 M635,138 L625,162" stroke="var(--cut)"
+              stroke-width="2" />
+          </g>
+
+          <!-- ===================== NODES: cords ===================== -->
+          <g class="node" id="node-lat" data-static="cord">
+            <rect class="node-shape" x="230" y="303" width="100" height="24" rx="12"></rect>
+            <text class="node-label" x="280" y="319" text-anchor="middle">Lateral cord</text>
+          </g>
+          <g class="node lesion" id="node-post" data-id="posterior" tabindex="0" role="button" aria-pressed="false">
+            <rect class="node-shape" x="345" y="313" width="110" height="24" rx="12"></rect>
+            <text class="node-label" x="400" y="329" text-anchor="middle">Posterior cord</text>
+            <path class="cut-mark" d="M345,325 L455,325" stroke="var(--cut)" stroke-width="2" />
+          </g>
+          <g class="node" id="node-med-cord" data-static="cord">
+            <rect class="node-shape" x="470" y="303" width="100" height="24" rx="12"></rect>
+            <text class="node-label" x="520" y="319" text-anchor="middle">Medial cord</text>
+          </g>
+
+          <!-- ===================== NODES: long thoracic lesion (root-level branch) ===================== -->
+          <g class="node lesion" id="node-lt" data-id="longthoracic" tabindex="0" role="button" aria-pressed="false">
+            <rect class="node-shape" x="20" y="98" width="92" height="26" rx="2"></rect>
+            <text class="node-label" x="66" y="115" text-anchor="middle" style="font-size:9px;">Long thoracic</text>
+            <path class="cut-mark" d="M20,111 L112,111" stroke="var(--cut)" stroke-width="2" />
+          </g>
+          <path class="wire" id="w-C5-lt" d="M120,58 C100,75 80,90 66,98" />
+          <path class="wire" id="w-C6-lt" d="M220,58 C170,75 110,88 80,98" />
+          <path class="wire" id="w-C7-lt" d="M400,58 C300,70 170,85 96,98" />
+
+          <!-- ===================== NODES: suprascapular nerve (from superior trunk) ===================== -->
+          <g class="node lesion" id="node-ss" data-id="suprascapular" tabindex="0" role="button" aria-pressed="false">
+            <rect class="node-shape" x="50" y="178" width="106" height="26" rx="2"></rect>
+            <text class="node-label" x="103" y="195" text-anchor="middle" style="font-size:9px;">Suprascapular n.</text>
+            <path class="cut-mark" d="M50,191 L156,191" stroke="var(--cut)" stroke-width="2" />
+          </g>
+          <path class="wire" id="w-sup-ss" d="M170,176 C150,185 130,188 146,191" />
+
+          <!-- ===================== NODES: terminal branches (lesion sites) ===================== -->
+          <g class="node lesion" id="node-mc" data-id="musculocutaneous" tabindex="0" role="button"
+            aria-pressed="false">
+            <circle class="node-shape" cx="200" cy="518" r="35"></circle>
+            <text class="node-label" x="200" y="514" text-anchor="middle" style="font-size:9px;">Musculo-</text>
+            <text class="node-label" x="200" y="525" text-anchor="middle" style="font-size:9px;">cutaneous n.</text>
+            <path class="cut-mark" d="M168,518 L232,518 M185,503 L215,533 M215,503 L185,533" stroke="var(--cut)"
+              stroke-width="2" />
+          </g>
+          <g class="node lesion" id="node-ax" data-id="axillary" tabindex="0" role="button" aria-pressed="false">
+            <circle class="node-shape" cx="322" cy="518" r="32"></circle>
+            <text class="node-label" x="322" y="521" text-anchor="middle" style="font-size:9.5px;">Axillary n.</text>
+            <path class="cut-mark" d="M295,518 L349,518 M309,505 L335,531 M335,505 L309,531" stroke="var(--cut)"
+              stroke-width="2" />
+          </g>
+          <g class="node lesion" id="node-rad" data-id="radial" tabindex="0" role="button" aria-pressed="false">
+            <circle class="node-shape" cx="460" cy="518" r="32"></circle>
+            <text class="node-label" x="460" y="521" text-anchor="middle" style="font-size:9.5px;">Radial n.</text>
+            <path class="cut-mark" d="M433,518 L487,518 M447,505 L473,531 M473,505 L447,531" stroke="var(--cut)"
+              stroke-width="2" />
+          </g>
+          <g class="node lesion" id="node-med" data-id="median" tabindex="0" role="button" aria-pressed="false">
+            <circle class="node-shape" cx="400" cy="600" r="32"></circle>
+            <text class="node-label" x="400" y="603" text-anchor="middle" style="font-size:9.5px;">Median n.</text>
+            <path class="cut-mark" d="M373,600 L427,600 M387,587 L413,613 M413,587 L387,613" stroke="var(--cut)"
+              stroke-width="2" />
+          </g>
+          <g class="node lesion" id="node-uln" data-id="ulnar" tabindex="0" role="button" aria-pressed="false">
+            <circle class="node-shape" cx="580" cy="518" r="32"></circle>
+            <text class="node-label" x="580" y="521" text-anchor="middle" style="font-size:9.5px;">Ulnar n.</text>
+            <path class="cut-mark" d="M553,518 L607,518 M567,505 L593,531 M593,505 L567,531" stroke="var(--cut)"
+              stroke-width="2" />
+          </g>
+
+          <!-- median nerve formed from two roots converging below the other terminals -->
+          <path class="wire" id="w-ax-to-med-gap" d="M392,500 L400,576" opacity="0" />
+
+          <!-- ===================== LAYERED LABELS (rendered on top of wires) ===================== -->
+          <g id="svg-labels" pointer-events="none">
+            <text class="level-label" x="120" y="30" text-anchor="middle">ROOTS</text>
+            <text class="level-label" x="400" y="104" text-anchor="middle">TRUNKS</text>
+            <text class="level-label" x="240" y="245" text-anchor="middle">ant. div.</text>
+            <text class="level-label" x="470" y="245" text-anchor="middle">post. div.</text>
+            <text class="level-label" x="400" y="305" text-anchor="middle">CORDS</text>
+            <text class="level-label" x="400" y="475" text-anchor="middle">TERMINAL BRANCHES</text>
+          </g>
+
+        </svg>
+      </div>
+
+      <div class="panel" id="panel">
+        <h2>Diagnostic Readout</h2>
+        <div class="placeholder" id="panelDefault">
+          <p>Select a lesion site (outlined nodes) to see the clinical picture. Trunk- and cord-level lesions cause
+            <em>partial, mixed</em> deficits across several nerves at once — terminal-branch lesions cause a <em>clean,
+              complete</em> deficit in one nerve's territory only.
+          </p>
+          <div class="legend-row"><span class="sq"></span> square = motor deficit</div>
+          <div class="legend-row"><span class="dot"></span> circle = sensory deficit</div>
+          <div class="legend-row"><span class="swatch live" style="border-radius:2px;"></span> yellow = intact /
+            functioning pathway</div>
+          <div class="legend-row"><span class="swatch cut" style="border-radius:2px;"></span> red = severed pathway
+          </div>
+
+        </div>
+        <div id="panelContent" style="display:none;"></div>
+      </div>
+    </main>
+
+    <footer>
+      CMM 401/501 Gross Anatomy — Unit 1 Extra Credit Project <br>
+      <strong>Sources &amp; Citations:</strong><br>
+      • Moore KL, Dalley AF, Agur AMR. <em>Clinically Oriented Anatomy</em>. 8th ed. Wolters Kluwer; 2018.<br>
+      • Netter FH. <em>Atlas of Human Anatomy</em>. 7th ed. Elsevier; 2019.<br>
+      • AMBOSS. <em>Peripheral nerve injuries of the upper extremity</em> &amp; <em>Peripheral nerve injuries in the
+        cervicothoracic region</em>. Editorial Database/Clinical Library; 2026.<br>
+      • Jennett RJ, Tarby TJ, Krauss RL. Erb's palsy contrasted with Klumpke's and total palsy: different mechanisms are
+      involved. <em>Am J Obstet Gynecol</em>. 2002;186(6):1216–1219.<br>
+      • Spinner RJ, Shin AY, Spinner M. The history of the "hand of benediction" and "ape hand" syndromes. <em>Clin
+        Anat</em>. 2013;26(1):16–22.<br>
+      • Suprascapular neuropathy. Orthobullets. Accessed July 2026.
+      https://www.orthobullets.com/shoulder-and-elbow/3063/suprascapular-neuropathy.<br>
+      • Musculocutaneous nerve palsy. ScienceDirect. 2005.
+      https://www.sciencedirect.com/science/article/pii/S1572346105000747.
+    </footer>
+
+  </div>
+
+  <script>
+    /* ====================================================================
+     *  POSTURE ILLUSTRATIONS — original SVG line-art, blueprint-style
+     *  Each function returns an SVG string for the syndrome's clinical sign
+     * ==================================================================== */
+    const postureIllustrations = {
+
+      erb: {
+        caption: "WAITER'S TIP POSTURE — arm adducted, internally rotated, elbow extended, forearm pronated",
+        img: "Images/Erb_palsy.jpg",
+        credit: "AMBOSS (2026)"
+      },
+
+      klumpke: {
+        caption: "CLAW HAND — MCP hyperextension, IP flexion of ring & little fingers; intrinsic minus posture",
+        img: "Images/Klumpke_palsy.jpg",
+        credit: "AMBOSS (2026)"
+      },
+
+      posterior: {
+        caption: "COMBINED: deltoid flattening + wrist drop — can't abduct past 15° and can't extend wrist",
+        img: null,
+        credit: ""
+      },
+
+      longthoracic: {
+        caption: "WINGED SCAPULA — medial scapula protrudes from thorax; impaired abduction beyond 90°",
+        img: "Images/Winged_Scapula_AMBOSS.png",
+        credit: "AMBOSS (2026)"
+      },
+
+      suprascapular: {
+        caption: "SUPRASCAPULAR NERVE INJURY — limited abduction, external rotation; shoulder instability",
+        img: "Images/Suprascapular_neuropathy_orthobullets.png",
+        credit: "Orthobullets"
+      },
+
+      axillary: {
+        caption: "DELTOID ATROPHY & REGIMENTAL BADGE SENSORY LOSS — abduction stalls past ~15°",
+        img: "Images/Axillary_nerve_injury.jpg",
+        credit: "AMBOSS (2026)"
+      },
+
+      radial: {
+        caption: "WRIST DROP — can't extend wrist or fingers; decreased grip strength",
+        img: "Images/Radial_nerve_injury.jpg",
+        credit: "AMBOSS (2026)"
+      },
+
+      musculocutaneous: {
+        caption: "WEAK ELBOW FLEXION — biceps/brachialis/coracobrachialis paralysis; reduced biceps reflex (top shows affected nerve and arm, bottom shows normal contralateral control)",
+        img: "Images/Musculocutaneous_nerve_palsy_comparison.jpg",
+        credit: "ScienceDirect (2005)"
+      },
+
+      median: {
+        caption: "PROXIMAL: HAND OF BENEDICTION — DISTAL: MEDIAN CLAW / APE HAND; thenar wasting",
+        img: "Images/Proximal_and_distal_median_nerve_lesions.jpg",
+        credit: "AMBOSS (2026)"
+      },
+
+      ulnar: {
+        caption: "ULNAR CLAW + WARTENBERG SIGN + FROMENT SIGN — interossei paralysis",
+        img: "Images/Ulnar_nerve_neuropathy.jpg",
+        credit: "AMBOSS (2026)"
+      }
+    };
+
+    /* ====================================================================
+     *  LESION DATA
+     * ==================================================================== */
+    const lesions = {
+      erb: {
+        name: "Erb–Duchenne Palsy",
+        level: "SUPERIOR TRUNK · C5–C6",
+        mechanism: "Traction/pulling force that increases the angle between the neck and shoulder where the shoulder is forced down while the head is pushed away (could occur during birth, or a fall that drives the shoulder downward).",
+        affected: ["Suprascapular n. (in full)", "Axillary n. (partial)", "Musculocutaneous n. (partial)", "Lateral cord contribution (partial)"],
+        motor: "Loss of shoulder abduction (deltoid, supraspinatus) and lateral rotation (infraspinatus, teres minor), plus weak elbow flexion/supination (biceps). Produces the \u201cwaiter\u2019s tip\u201d posture: arm adducted, internally rotated, elbow extended, forearm pronated.",
+        sensory: "Numbness over the lateral shoulder and lateral forearm (C5–C6 dermatome).",
+        pearl: "Because the superior trunk splits into <b>many</b> downstream nerves before they fully separate, this lesion would produce partial weakness across multiple nerves at once, and not the complete loss of any single named nerve. This is a key difference from a terminal-branch lesion."
+      },
+      klumpke: {
+        name: "Klumpke Palsy",
+        level: "INFERIOR TRUNK · C8–T1",
+        mechanism: "Hyperabduction traction such as grabbing an overhead object while falling, or an arm-first delivery at birth where the arm is pulled overhead.",
+        affected: ["Ulnar n. (in full)", "Medial contribution to median n.", "Medial pectoral n.", "Medial cutaneous n. of forearm"],
+        motor: "Loss of intrinsic hand muscles supplied by the ulnar n. and the medial half of the median n. territory \u2192 claw hand: MCP hyperextension with IP flexion of the ring/little fingers, weak finger abduction/adduction.",
+        sensory: "Numbness along the medial forearm and medial hand.",
+        pearl: "Severe root-avulsion versions of this injury can also affect the cervical sympathetic chain at T1, producing ipsilateral <b>Horner syndrome</b> which presents as droopy eyelid (ptosis), a constricted pupil (miosis), and a lack of sweating on one side of the face."
+      },
+      posterior: {
+        name: "Posterior Cord Syndrome",
+        level: "POSTERIOR CORD · C5–T1",
+        mechanism: "Compression in the axilla such as during use of crutches, posterior shoulder dislocation, or prolonged compression against the humerus.",
+        affected: ["Axillary n. (in full)", "Radial n. (in full)", "Upper/lower subscapular n.", "Thoracodorsal n."],
+        motor: "Combined deltoid/teres minor weakness (can\u2019t sustain abduction or lateral rotation) plus wrist drop and loss of elbow/wrist/finger extension (triceps, extensors) from the radial component. Subscapular branches: limited internal rotation and adduction (subscapularis, teres major). Thoracodorsal: limited shoulder retraction (latissimus dorsi).",
+        sensory: "Numbness over the posterior arm/forearm, dorsal hand, and a small portion of the skin over the lower deltoid region.",
+        pearl: "This is the cord-level lesion that presents as a combination of nerve injuries axillary palsy + radial palsy happening together, because both of those terminal branches trace straight back to this cord."
+      },
+      longthoracic: {
+        name: "Winged Scapula",
+        level: "LONG THORACIC NERVE · C5–C7 (off the roots)",
+        mechanism: "Axillary surgery (lymph node dissection), stab wounds along the lateral chest wall, or chronic pressure from carrying a heavy backpack.",
+        affected: ["Serratus anterior (only)"],
+        motor: "Winged scapula: medial scapula protrudes from the thorax, most visible when pushing against a wall. Impaired abduction of the arm beyond 90\u00b0.",
+        sensory: "None — long thoracic n. is purely motor.",
+        pearl: "This is a clear presenting lesion. There is one nerve, one muscle, and one main sign. This is a useful lesion to compare with a trunk-level lesion to understand a \u201cpartial vs. complete\u201d deficit looks like."
+      },
+      suprascapular: {
+        name: "Suprascapular Nerve Injury",
+        level: "SUPRASCAPULAR NERVE · C4–C6 (off superior trunk)",
+        mechanism: "Compression or entrapment of the nerve within the suprascapular notch, paralabral ganglion cyst, thickening/ossification of the superior transverse scapular ligament, or major/repetitive trauma.",
+        affected: ["Supraspinatus", "Infraspinatus"],
+        motor: "Limited abduction (supraspinatus initiates first 15\u00b0) and impaired external rotation of the arm (infraspinatus). Shoulder instability due to paralysis of rotator cuff muscles.",
+        sensory: "None — suprascapular n. is purely motor to the rotator cuff.",
+        pearl: "The suprascapular nerve passes through the suprascapular notch under the superior transverse scapular ligament which can be a common entrapment site. A common landmark to remember is the nerve goes \u201cunder\u201d the ligament while the artery goes \u201cover\u201d it."
+      },
+      axillary: {
+        name: "Axillary Nerve Palsy",
+        level: "AXILLARY NERVE · C5–C6 (off posterior cord)",
+        mechanism: "Anterior shoulder dislocation (most common), fracture of surgical neck of the humerus, iatrogenic injury (injury from medical treatment such as shoulder reconstruction, rotator cuff surgery, osteosynthesis of humeral fractures), or compression due to mass in the axilla (nodular fasciitis, schwannoma).",
+        affected: ["Deltoid", "Teres minor"],
+        motor: "Paralysis of the deltoid \u2192 impaired arm abduction (>15\u00b0; supraspinatus can still initiate the first ~15\u00b0). Paralysis of teres minor \u2192 impaired external rotation of the arm. Muscle atrophy: flattened deltoid contour over time.",
+        sensory: "Loss over the lower part of the deltoid region and lateral arm.",
+        pearl: "Axillary n. and the posterior circumflex humeral artery travel together through the <b>quadrangular space</b> which is where a dislocated humeral head can stretch both."
+      },
+      radial: {
+        name: "Radial Nerve Injury (Wrist Drop)",
+        level: "RADIAL NERVE · C5–T1 (off posterior cord)",
+        mechanism: "<b>Axillary:</b> compression within the axilla (crutch palsy). <b>Mid-arm:</b> midshaft fracture of the humerus, Saturday night palsy (arm draped over chair during sleep). <b>Wrist:</b> radial fracture, tight bracelets or handcuffs, repeated supination/pronation.",
+        affected: ["Wrist extensors (ECRL, ECRB, ECU)", "Extensor digitorum", "Brachioradialis", "Triceps (spared in mid-arm/distal lesions)"],
+        motor: "<b>Axillary injury:</b> impaired forearm extension at elbow + wrist drop. <b>Mid-arm injury:</b> wrist drop (triceps spared). Decreased grip strength where maximum flexion can only be achieved when the wrist is extended.",
+        sensory: "Dorsal arm and forearm. Hand: dorsal aspect of the thumb, index, and middle fingers.",
+        pearl: "A mid-arm lesion can be distal enough to <b>not affect the triceps</b> (which branches off more proximally). Saturday night palsy and crutch palsy are common causes of this injury."
+      },
+      musculocutaneous: {
+        name: "Musculocutaneous Nerve Palsy",
+        level: "MUSCULOCUTANEOUS NERVE · C5–C7 (off lateral cord)",
+        mechanism: "Trauma, upper trunk compression (Erb palsy), heavy resistance training injuries, or injury during shoulder surgery.",
+        affected: ["Biceps brachii", "Brachialis", "Coracobrachialis"],
+        motor: "Paralysis of brachialis and coracobrachialis \u2192 impaired elbow flexion (brachioradialis, a radial-nerve muscle, partially compensates). Paralysis of biceps brachii \u2192 impaired forearm supination. <b>Reduced biceps reflex (C5–C6).</b>",
+        sensory: "Lateral forearm, from the elbow to the base of the thumb (via lateral cutaneous nerve of the forearm).",
+        pearl: "This nerve pierces coracobrachialis on its way into the anterior arm which can serve as useful landmark."
+      },
+      median: {
+        name: "Median Nerve Injury",
+        level: "MEDIAN NERVE · C5–T1 (lateral + medial cord)",
+        mechanism: "<b>Proximal:</b> supracondylar fracture of humerus (common in children). <b>Distal:</b> carpal tunnel compression, wrist laceration. <b>Pronator teres syndrome:</b> compression between the humeral and ulnar heads of pronator teres.",
+        affected: ["Pronator teres, FCR, palmaris longus", "FDS + radial half of FDP", "Flexor pollicis longus, pronator quadratus", "Thenar muscles (via recurrent branch)"],
+        motor: "Atrophy of thenar muscles. Impaired flexion of wrist, thumb, index, and middle finger. <b>Proximal injury:</b> hand of benediction (when trying to make a fist), ulnar deviation upon wrist flexion. <b>Distal injury:</b> median claw (when extending fingers). <b>Deep wrist/forearm injury</b> impairing thenar muscles: ape hand. Positive pinch sign in anterior interosseous nerve syndrome.",
+        sensory: "Thenar eminence, palmar aspect of thumb, index, middle fingers, and lateral ring finger. Dorsal tips of digits 2–3.",
+        pearl: "Median n. is the only nerve that runs through the <b>carpal tunnel</b> which is why carpal tunnel syndrome is a median, not ulnar, syndrome. The recurrent branch is superficial in the palm and can be prone to laceration."
+      },
+      ulnar: {
+        name: "Ulnar Nerve Injury",
+        level: "ULNAR NERVE · C8–T1 (off medial cord)",
+        mechanism: "<b>Proximal:</b> fracture of medial epicondyle (\u201cfunny bone\u201d), cubital tunnel syndrome. <b>Distal:</b> ulnar tunnel syndrome (from cycling, ganglion cysts), hook of hamate fracture (falling on outstretched hand).",
+        affected: ["Flexor carpi ulnaris", "Medial half of FDP", "All interossei, adductor pollicis", "Hypothenar muscles", "Lumbricals 3 & 4"],
+        motor: "<b>Ulnar claw</b> (mainly in distal injuries): MCP hyperextension + IP flexion of ring/little fingers. <b>Wartenberg sign:</b> abducted little finger at rest. <b>Froment sign:</b> thumb IP flexion when pinching (compensating for adductor pollicis weakness). <b>Proximal injury:</b> radial wrist deviation when flexing, inability to flex ring/little fingers, impaired finger ab/adduction.",
+        sensory: "Palmar and dorsal aspects of the little finger, medial half of ring finger, and hypothenar eminence.",
+        pearl: " <b>\u201cUlnar paradox\u201d</b>:a more distal lesion (at the wrist) produces a <i>more</i> pronounced claw than a proximal one, because a proximal lesion also knocks out the long flexors (FDP) that help create the clawed posture."
+      }
+    };
+
+    const downstream = {
+      erb: {
+        severed: ["w-C5-sup", "w-C6-sup", "node-sup"],
+        partial: [
+          "w-sup-lat", "w-sup-post", "w-sup-ss", "w-lat-cord", "w-post-cord",
+          "w-lat-mc", "w-lat-med", "w-post-ax", "w-post-rad",
+          "node-mc", "node-ax", "node-ss", "node-lat", "node-post", "node-med", "node-rad"
+        ]
+      },
+      klumpke: {
+        severed: ["w-C8-inf", "w-T1-inf", "node-inf"],
+        partial: [
+          "w-inf-med", "w-inf-post", "w-med-cord-wire", "w-post-cord",
+          "w-med-uln", "w-med-med", "w-post-ax", "w-post-rad",
+          "node-uln", "node-med", "node-med-cord", "node-post", "node-rad", "node-ax"
+        ]
+      },
+      posterior: {
+        severed: ["node-post", "w-post-cord", "w-post-ax", "w-post-rad", "node-ax", "node-rad"],
+        partial: ["w-sup-post", "w-mid-post", "w-inf-post"]
+      },
+      longthoracic: { severed: ["node-lt", "w-C5-lt", "w-C6-lt", "w-C7-lt"], partial: [] },
+      suprascapular: { severed: ["node-ss", "w-sup-ss"], partial: [] },
+      axillary: { severed: ["node-ax", "w-post-ax"], partial: [] },
+      radial: { severed: ["node-rad", "w-post-rad"], partial: [] },
+      musculocutaneous: { severed: ["node-mc", "w-lat-mc"], partial: [] },
+      median: { severed: ["node-med", "w-lat-med", "w-med-med"], partial: [] },
+      ulnar: { severed: ["node-uln", "w-med-uln"], partial: [] }
+    };
+
+    const allLesionNodes = document.querySelectorAll('.lesion');
+    const allWires = document.querySelectorAll('.wire');
+    const panelDefault = document.getElementById('panelDefault');
+    const panelContent = document.getElementById('panelContent');
+    let activeId = null;
+
+    function clearAll() {
+      document.querySelectorAll('.node').forEach(n => n.classList.remove('severed', 'partial', 'active'));
+      allWires.forEach(w => w.classList.remove('severed', 'partial'));
+    }
+
+    function applyLesion(id) {
+      clearAll();
+      const cfg = downstream[id];
+      if (!cfg) return;
+      cfg.severed.forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.add('severed');
+      });
+      cfg.partial.forEach(elId => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.add('partial');
+      });
+      const activeNode = [...allLesionNodes].find(n => n.dataset.id === id);
+      if (activeNode) activeNode.classList.add('active');
+    }
+
+    function renderPanel(id) {
+      const d = lesions[id];
+      if (!d) {
+        panelDefault.style.display = 'block';
+        panelContent.style.display = 'none';
+        return;
+      }
+      panelDefault.style.display = 'none';
+      panelContent.style.display = 'block';
+
+      // Build illustration HTML if available
+      const illus = postureIllustrations[id];
+      let illusHTML = '';
+      if (illus && illus.img) {
+        const isTrunk = id === 'erb' || id === 'klumpke';
+        illusHTML = `
+    <div class="posture-illustration ${isTrunk ? 'trunk-illustration' : ''}">
+      <img src="${illus.img}" alt="Clinical presentation of ${d.name}" />
+      <div class="image-credit">Image source: ${illus.credit || 'AMBOSS (2026)'}</div>
+      <div class="caption">${illus.caption}</div>
+    </div>`;
+      } else if (illus && illus.caption) {
+        illusHTML = `
+    <div class="posture-illustration">
+      <div class="caption">${illus.caption}</div>
+    </div>`;
+      }
+
+      panelContent.innerHTML = `
+    <div class="level-tag">${d.level}</div>
+    <p class="syndrome-name" style="margin-top:-4px;">${d.name}</p>
+    ${illusHTML}
+    <div class="field-label">Mechanism</div>
+    <p>${d.mechanism}</p>
+    <div class="field-label">Structures affected</div>
+    <ul>${d.affected.map(a => `<li>${a}</li>`).join('')}</ul>
+    <div class="deficit-row"><span class="icon sq"></span><span>${d.motor}</span></div>
+    <div class="deficit-row"><span class="icon dot"></span><span>${d.sensory}</span></div>
+    <div class="pearl">${d.pearl}</div>
+  `;
+    }
+
+    allLesionNodes.forEach(node => {
+      function trigger() {
+        const id = node.dataset.id;
+        if (activeId === id) {
+          activeId = null;
+          clearAll();
+          renderPanel(null);
+          allLesionNodes.forEach(n => n.setAttribute('aria-pressed', 'false'));
+        } else {
+          activeId = id;
+          applyLesion(id);
+          renderPanel(id);
+          allLesionNodes.forEach(n => n.setAttribute('aria-pressed', n === node ? 'true' : 'false'));
+        }
+      }
+      node.addEventListener('click', trigger);
+      node.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          trigger();
+        }
+      });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      activeId = null;
+      clearAll();
+      renderPanel(null);
+    });
+
+
+  </script>
+
+</body>
+
+</html>
